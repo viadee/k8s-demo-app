@@ -1,7 +1,7 @@
 FROM alpine:latest
 
 # prepare to run glibc programs
-RUN apk add gcompat
+RUN apk add --no-cache gcompat zlib
 
 # Create non-root user
 RUN apk add --no-cache shadow && \

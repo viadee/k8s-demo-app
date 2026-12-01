@@ -14,7 +14,15 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-latest
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
 
     steps:
       - name: Checkout
@@ -31,9 +39,13 @@ jobs:
 
       - name: Maven native build
         run: mvn clean package -Pnative native:compile
+      - name: Build and smoke-test native runtime image
+        run: |
+          docker build -f DockerfileNative -t native-smoke .
+          bash .github/scripts/smoke-native-image.sh native-smoke "${{ matrix.arch }}"
       - name: 'Upload Artifact'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: native-build
+          name: native-build-${{ matrix.arch }}
           path: target/k8s-demo-app
           retention-days: 5
