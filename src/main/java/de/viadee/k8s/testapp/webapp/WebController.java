@@ -80,6 +80,10 @@ public class WebController {
     }
 
     static String displayJdbcUrl(String jdbcUrl) {
+        if (jdbcUrl == null || jdbcUrl.trim().isEmpty()) {
+            return jdbcUrl;
+        }
+        // Strip userinfo only from URLs containing a //...@ authority.
         return jdbcUrl.split("[;?]", 2)[0].replaceFirst("(//)[^/]*@", "$1");
     }
 }

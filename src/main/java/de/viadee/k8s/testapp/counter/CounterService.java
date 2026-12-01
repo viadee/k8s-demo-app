@@ -9,8 +9,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.sql.init.dependency.DependsOnDatabaseInitialization;
-import org.springframework.dao.DuplicateKeyException;
-import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,9 +23,6 @@ public class CounterService {
 
     @Autowired
     private CounterRepository counterRepository;
-
-    @Autowired
-    private JdbcTemplate jdbcTemplate;
 
     @Transactional
     public CounterEntity getCounterAndIncrement() {
@@ -44,11 +40,20 @@ public class CounterService {
 
     @PostConstruct
     void initCounter() {
-
+        if (counterRepository.existsById(ID)) {
+            log.debug("Counter already initialized");
+            return;
+        }
+        CounterEntity counterEntity = new CounterEntity();
+        counterEntity.setId(ID);
+        counterEntity.setCounter(0L);
+        counterEntity.setCreated(new Timestamp(System.currentTimeMillis()));
         try {
-            jdbcTemplate.update("insert into counter_entity (id, counter, created) values (?, ?, ?)",
-                    ID, 0L, new Timestamp(System.currentTimeMillis()));
-        } catch (DuplicateKeyException e) {
+            counterRepository.save(counterEntity);
+        } catch (DataIntegrityViolationException e) {
+            if (!counterRepository.existsById(ID)) {
+                throw e;
+            }
             log.debug("Counter already initialized");
         }
     }
