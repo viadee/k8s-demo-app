@@ -11,18 +11,18 @@
 <div class="container">
 
     <div class="starter-template" style="padding-top: 60px;">
-        <h3><span th:utext="${welcome_text}">welcome_text</span> <span th:utext="${hostname}" class="text-monospace" style="color: gray">hostname</span>!</h3>
+        <h3><span th:utext="${welcome_text}">welcome_text</span> <span th:text="${hostname}" class="text-monospace" style="color: gray">hostname</span>!</h3>
 
         <div style="padding-top: 30px;"></div>
 
         <div class="alert alert-success" role="alert">
-            This page was loaded <span th:utext="${counter_value}" class="font-weight-bold">counter_value</span> times since <span th:utext="${counter_created}" class="font-weight-bold">counter_created</span>.
+            This page was loaded <span th:text="${counter_value}" class="font-weight-bold">counter_value</span> times since <span th:text="${counter_created}" class="font-weight-bold">counter_created</span>.
         </div>
 
         <div style="padding-top: 30px;"></div>
 
         <div class="alert alert-light" role="alert">
-            The counter is stored in the database <span th:utext="${jdbc_url}" class="text-monospace">jdbc_url</span>. The application runs with profile(s) <span th:utext="${profiles}" class="text-monospace">profiles</span>.
+            The counter is stored in the database <span th:text="${jdbc_url}" class="text-monospace">jdbc_url</span>. The application runs with profile(s) <span th:text="${profiles}" class="text-monospace">profiles</span>.
         </div>
     </div>
 

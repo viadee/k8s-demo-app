@@ -10,7 +10,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.GetMapping;
 
 import java.util.HashMap;
@@ -41,10 +40,7 @@ public class WebController {
 
         initBgColor(model);
 
-        String jdbcUrl = dataSource.getJdbcUrl();
-        if(jdbcUrl.contains(";")) {
-            jdbcUrl = StringUtils.split(dataSource.getJdbcUrl(), ";")[0];
-        }
+        String jdbcUrl = displayJdbcUrl(dataSource.getJdbcUrl());
 
         String hostname = "unknown";
         if(System.getenv().containsKey("HOSTNAME")) {
@@ -81,5 +77,13 @@ public class WebController {
         if(!bgcolor.isEmpty()) {
             model.addAttribute("bgcolor", bgcolor);
         }
+    }
+
+    static String displayJdbcUrl(String jdbcUrl) {
+        if (jdbcUrl == null || jdbcUrl.trim().isEmpty()) {
+            return jdbcUrl;
+        }
+        // Strip userinfo only from URLs containing a //...@ authority.
+        return jdbcUrl.split("[;?]", 2)[0].replaceFirst("(//)[^/]*@", "$1");
     }
 }
