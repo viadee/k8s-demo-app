@@ -13,12 +13,12 @@ import java.sql.Timestamp;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.*;
 
 /**
  * This test class demonstrates how to disable specific tests in Native images.
- * The test is disabled in Native image builds because Mockito support is not yet
- * available in Spring Boot's Native image support as of version 3.4 (see issue #32195).
+ * The test is disabled in native image builds because it uses Mockito.
  *
  * @see <a href="https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-with-GraalVM">Native Limitations</a>
  */
@@ -41,7 +41,7 @@ public class CounterServiceTest {
         entity.setCreated(new Timestamp(System.currentTimeMillis()));
 
         reset(counterRepository);
-        when(counterRepository.findById("k8s-demo")).thenReturn(Optional.of(entity));
+        when(counterRepository.findLockedById("k8s-demo")).thenReturn(Optional.of(entity));
         when(counterRepository.save(any(CounterEntity.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         // Act
@@ -50,7 +50,15 @@ public class CounterServiceTest {
         // Assert
         assertThat(result).isNotNull();
         assertThat(result.getCounter()).isEqualTo(6L);
-        verify(counterRepository).findById("k8s-demo");
+        verify(counterRepository).findLockedById("k8s-demo");
         verify(counterRepository).save(any(CounterEntity.class));
+    }
+
+    @Test
+    void missingCounterFailsExplicitly() {
+        when(counterRepository.findLockedById("k8s-demo")).thenReturn(Optional.empty());
+        assertThatThrownBy(() -> counterService.getCounterAndIncrement())
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("Counter is missing");
     }
 }
