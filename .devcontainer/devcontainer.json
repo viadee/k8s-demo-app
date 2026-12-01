@@ -9,7 +9,7 @@
     // see https://sdkman.io/jdks#graalce and https://www.graalvm.org/downloads/ for version
     "version": "25.6.5.1-graalce",
     "installMaven": "true",
-    "mavenVersion": "3.8.6",
+    "mavenVersion": "3.9.16",
     "installGradle": "false"
     }
   },
